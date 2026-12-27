@@ -1,0 +1,73 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'com.agy.devhub'
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+
+    defaultConfig {
+        applicationId "com.agy.devhub"
+        minSdk 26
+        targetSdk 35
+        versionCode 50
+        versionName "19.0"
+
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
+
+configurations.configureEach {
+    resolutionStrategy.force(
+            "org.jetbrains.kotlin:kotlin-stdlib:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.10"
+    )
+}
+
+dependencies {
+    implementation platform("org.jetbrains.kotlin:kotlin-bom:2.2.10")
+    implementation platform("androidx.compose:compose-bom:2025.02.00")
+    implementation "androidx.compose.ui:ui"
+    implementation "androidx.compose.foundation:foundation"
+    implementation "androidx.compose.material3:material3"
+    implementation "androidx.compose.material:material-icons-extended"
+    implementation "androidx.activity:activity-compose:1.10.1"
+    implementation "org.mozilla.geckoview:geckoview-arm64-v8a:162.0.20261204170453"
+    implementation "dev.rikka.shizuku:api:13.1.5"
+    implementation "dev.rikka.shizuku:provider:13.1.5"
+    implementation "com.github.MuntashirAkon:libadb-android:3.1.1"
+    implementation "org.conscrypt:conscrypt-android:2.5.3"
+    implementation "androidx.recyclerview:recyclerview:1.3.2"
+    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+}

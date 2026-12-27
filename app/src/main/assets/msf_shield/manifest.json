@@ -1,0 +1,35 @@
+{
+  "manifest_version": 2,
+  "name": "MSFVENOME Privacy & Tracker Shield",
+  "version": "3.0",
+  "description": "Real-time tracker filter lists, query stripping, proxy routing, encrypted cookie locker & document_start anti-fingerprinting.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "msf_shield@msfvenome.local",
+      "strict_min_version": "102.0"
+    }
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "nativeMessaging",
+    "geckoViewAddons",
+    "storage",
+    "cookies",
+    "proxy",
+    "tabs",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

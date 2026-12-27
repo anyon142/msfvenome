@@ -1,0 +1,41 @@
+# Gradle & Kotlin caches
+.gradle/
+.kotlin/
+build/
+app/build/
+*/build/
+
+# Local environment & signing keys (NEVER commit)
+local.properties
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+output.json
+
+# IDE & OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Python / CLI cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs
+*.log
+hs_err_pid*

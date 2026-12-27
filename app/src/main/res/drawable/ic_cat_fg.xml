@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Cat outer ears & head silhouette -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M28,50 L26,24 L43,37 Q54,34 65,37 L82,24 L80,50 Q84,60 80,70 Q72,82 54,82 Q36,82 28,70 Q24,60 28,50 Z" />
+    <!-- Left inner ear -->
+    <path
+        android:fillColor="#F472B6"
+        android:pathData="M31,44 L30,30 L40,39 Z" />
+    <!-- Right inner ear -->
+    <path
+        android:fillColor="#F472B6"
+        android:pathData="M77,44 L78,30 L68,39 Z" />
+    <!-- Left glowing eye -->
+    <path
+        android:fillColor="#0EA5E9"
+        android:pathData="M41,54 a4.5,5.5 0 1,0 0.1,0 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M41,55 a1.6,3.8 0 1,0 0.1,0 Z" />
+    <!-- Right glowing eye -->
+    <path
+        android:fillColor="#0EA5E9"
+        android:pathData="M67,54 a4.5,5.5 0 1,0 0.1,0 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M67,55 a1.6,3.8 0 1,0 0.1,0 Z" />
+    <!-- Cute nose -->
+    <path
+        android:fillColor="#FB7185"
+        android:pathData="M50,64 L58,64 L54,68.5 Z" />
+    <!-- Mouth -->
+    <path
+        android:strokeColor="#334155"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M54,68.5 L54,71.5 M49,72 Q54,75 54,71.5 Q54,75 59,72" />
+    <!-- Whiskers -->
+    <path
+        android:strokeColor="#64748B"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M21,59 L34,61 M20,65 L34,65 M22,71 L35,69 M87,59 L74,61 M88,65 L74,65 M86,71 L73,69" />
+</vector>

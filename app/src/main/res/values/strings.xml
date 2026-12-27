@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MSFVENOME</string>
+    <string name="alias_notes">Notes</string>
+    <string name="alias_system">Device Info</string>
+    <string name="alias_browser">Fast Web</string>
+    <string name="alias_terminal">Dev Console</string>
+</resources>
