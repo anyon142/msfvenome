@@ -4,6 +4,18 @@
 
 ---
 
+## Screenshots
+
+| Shield & Forensics | System Dashboard | Portal Browser |
+| :---: | :---: | :---: |
+| ![Shield](screenshots/shield.jpg) | ![System](screenshots/system.jpg) | ![Portal](screenshots/portal.jpg) |
+
+| AI Studio & Shizuku Agent | Settings & Vault + Glass Orb |
+| :---: | :---: |
+| ![AI Studio](screenshots/ai_studio.jpg) | ![Settings](screenshots/settings.jpg) |
+
+---
+
 ## Core Architecture & Modules
 
 ### 1. Portal Browser (`GeckoView` + `msf_shield`)
