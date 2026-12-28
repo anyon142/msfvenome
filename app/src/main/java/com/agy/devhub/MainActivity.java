@@ -435,7 +435,14 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         switchSection(savedSection, false);
         handleIncomingBrowserIntent(getIntent());
 
-        if (AppSettingsAboutDialog.consumeShouldShowWhatsNewOnUpdate(this)
+        if (PermissionsOnboardingDialog.shouldShowOnFirstLaunch(this)
+                && !SecurityBackupHelper.isLockEnabled(this)) {
+            outerShell.postDelayed(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    PermissionsOnboardingDialog.show(this, shizukuHelper, isArabic, true);
+                }
+            }, 450);
+        } else if (AppSettingsAboutDialog.consumeShouldShowWhatsNewOnUpdate(this)
                 && !SecurityBackupHelper.isLockEnabled(this)) {
             outerShell.postDelayed(() -> {
                 if (!isFinishing() && !isDestroyed()) {
@@ -2983,7 +2990,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 new com.agy.devhub.compose.SettingsUiState(
                         isArabic,
                         AppBrandingManager.getDisplayName(this),
-                        "19.1",
+                        "19.2",
                         PrivacySecuritySuite.isGhostMode(this),
                         PortalPrivacyShield.isCfBypassEnabled(this),
                         PortalPrivacyShield.isRawBrowsingEnabled(this),
@@ -4270,7 +4277,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     Strings.t(isArabic, "افحص اتصال الشبكة والـ DNS الحالي عبر Shizuku", "Inspect current network and DNS via Shizuku")));
         } else {
             title = Strings.t(isArabic, "مساعد الإعدادات", "Settings Specialist");
-            summary = "MSFVENOME v19.1";
+            summary = "MSFVENOME v19.2";
             chips.add(new com.agy.devhub.compose.AiOrbQuickChip(Strings.t(isArabic, "فحص الحالة", "Status"),
                     Strings.t(isArabic, "اعرض ملخص حالة التطبيق والنظام الآن", "Show summary of app and system status")));
         }
@@ -4477,6 +4484,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                         openWorkspacesDialog();
                     } else if ("hardware".equals(dlg)) {
                         showHardwareInspectorDialog();
+                    } else if ("permissions".equals(dlg)) {
+                        PermissionsOnboardingDialog.show(MainActivity.this, shizukuHelper, isArabic, false);
                     } else if ("webview_flags".equals(dlg)) {
                         createComposeSystemActions().onOpenWebViewFlags();
                     } else if ("branding".equals(dlg)) {
@@ -4709,7 +4718,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 composeSysHolder,
                 new com.agy.devhub.compose.SystemUiState(
                         isArabic,
-                        "19.1",
+                        "19.2",
                         usedGb,
                         totalGb,
                         freePct,

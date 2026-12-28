@@ -257,6 +257,20 @@ public final class AppSettingsAboutDialog {
         });
         host.addView(newsRow);
 
+        LinearLayout permsRow = UiKit.makeOptionRow(
+                activity,
+                Strings.t(ar, "دليل الصلاحيات وإعداد Shizuku", "Permissions & Shizuku Guide"),
+                Strings.t(ar, "عرض جميع الصلاحيات وسبب الوصول ورابط تحميل Shizuku",
+                        "Review every permission, what it accesses & Shizuku download link"),
+                true,
+                UiKit.ACCENT_GREEN
+        );
+        permsRow.setOnClickListener(v -> {
+            if (holder[0] != null) holder[0].dismiss();
+            PermissionsOnboardingDialog.show(activity, null, ar, false);
+        });
+        host.addView(permsRow);
+
         addSectionHeader(activity, host, Strings.t(ar, "التخصيص والخزنة والأمان", "APPEARANCE, VAULTS & SECURITY"));
 
         LinearLayout row1 = makeTwoRow(activity);
@@ -360,8 +374,20 @@ public final class AppSettingsAboutDialog {
         host.addView(banner);
 
         addChangelogRelease(activity, host,
-                "v19.1  —  Build 51  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
+                "v19.2  —  Build 52  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
                 UiKit.ACCENT_GREEN,
+                Strings.t(ar,
+                        "• دليل الصلاحيات وإعداد Shizuku عند أول تشغيل (v19.2):\n"
+                                + "  - نافذة ترحيب تلقائية تشرح كل صلاحية يحتاجها التطبيق وما الذي يصل إليه ولماذا (الإشعارات، الموقع/الشبكة، البلوتوث، إحصائيات الاستخدام، VPN، البصمة والحزم).\n"
+                                + "  - توضيح وجوب تثبيت Shizuku مع روابط التحميل المباشرة (GitHub & Google Play) وأزرار منح الصلاحيات بضغطة واحدة.",
+                        "• First-Launch Permissions & Shizuku Guide (v19.2):\n"
+                                + "  - Automatic onboarding dialog explaining every permission MSFVENOME needs, what it accesses, and why (Notifications, Location/Wi-Fi, Bluetooth, Usage Access, VPN, Biometric & Packages).\n"
+                                + "  - Explains why Shizuku is required with direct download links (GitHub Releases & Google Play) and 1-tap grant buttons."
+                ));
+
+        addChangelogRelease(activity, host,
+                "v19.1  —  Build 51",
+                UiKit.ACCENT_BLUE,
                 Strings.t(ar,
                         "• تحديث الأداء والسرعة الشامل (v19.1):\n"
                                 + "  - إقلاع فوري للتطبيق عبر التحميل الكسول للواجهات (Lazy Tab Mounting) وتقليص زمن البداية وتأجيل مراقب الأذونات.\n"
