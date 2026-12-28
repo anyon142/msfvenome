@@ -360,8 +360,24 @@ public final class AppSettingsAboutDialog {
         host.addView(banner);
 
         addChangelogRelease(activity, host,
-                "v19.0  —  Build 50  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
+                "v19.1  —  Build 51  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
                 UiKit.ACCENT_GREEN,
+                Strings.t(ar,
+                        "• تحديث الأداء والسرعة الشامل (v19.1):\n"
+                                + "  - إقلاع فوري للتطبيق عبر التحميل الكسول للواجهات (Lazy Tab Mounting) وتقليص زمن البداية وتأجيل مراقب الأذونات.\n"
+                                + "  - إزالة لاق المتصفح (Portal / GeckoView): إيقاف تصيير التبويبات الخلفية تلقائياً (setActive) عند التبديل أو الخروج من المتصفح.\n"
+                                + "  - تحديد معدل تحديث شريط التحميل وشارة الحظر (Throttle) ونقل حفظ الجلسة إلى خيط خلفي.\n"
+                                + "  - شريط الاستخدام والموديل النشط في AI Studio + تنفيذ أوامر التطبيق عند الطلب فقط.",
+                        "• MSFVENOME v19.1 Performance & Smoothness Update:\n"
+                                + "  - Instant Cold Startup via Lazy Tab Mounting, reduced splash delay & deferred native watcher attach.\n"
+                                + "  - Smoother GeckoView Portal: automatic background session pause (setActive) when switching tabs or sections.\n"
+                                + "  - Throttled progress/badge UI updates & background session state persistence.\n"
+                                + "  - AI Usage Bar, active model telemetry & on-demand app control."
+                ));
+
+        addChangelogRelease(activity, host,
+                "v19.0  —  Build 50",
+                UiKit.ACCENT_BLUE,
                 Strings.t(ar,
                         "• تحديث Omni-Suite الشامل (v19.0):\n"
                                 + "  - تصميم شاشات التطبيق في Figma + ترحيل شاشات Shield و Settings و OSINT و AI إلى Kotlin + Jetpack Compose (Material 3) بالكامل.\n"

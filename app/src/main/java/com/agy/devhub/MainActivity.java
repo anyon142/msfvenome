@@ -192,6 +192,10 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     // Tab 0: Shield views
     private SwipeRefreshLayout shieldSwipeRefresh;
     private LinearLayout shieldRoot;
+    private FrameLayout contentHost;
+    private long lastProgressUiMs = 0L;
+    private long lastBadgeUiMs = 0L;
+    private final java.util.concurrent.ExecutorService bgPerfExec = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     // Tab 1: System Tools views
     private SwipeRefreshLayout toolsSwipeRefresh;
@@ -377,14 +381,14 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             outerShell.postDelayed(() -> {
                 if (entrySplashOverlay != null && outerShell != null) {
-                    entrySplashOverlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+                    entrySplashOverlay.animate().alpha(0f).setDuration(110).withEndAction(() -> {
                         if (outerShell != null && entrySplashOverlay != null) {
                             outerShell.removeView(entrySplashOverlay);
                             entrySplashOverlay = null;
                         }
                     }).start();
                 }
-            }, 340);
+            }, 40);
         }
 
         setContentView(outerShell);
@@ -404,7 +408,11 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 }
             });
         }
-        LivePermissionMonitorEngine.get(this).attachNativeWatchers();
+        outerShell.postDelayed(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                LivePermissionMonitorEngine.get(this).attachNativeWatchers();
+            }
+        }, 350);
         try {
             if (Build.VERSION.SDK_INT >= 33) {
                 registerReceiver(panicTileReceiver,
@@ -820,94 +828,10 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         topBar.setVisibility(View.GONE);
         rootLayout.addView(topBar);
 
-        // Main Content Host
-        FrameLayout contentHost = new FrameLayout(this);
+        // Main Content Host (Lazy-mounted on first visit for instant cold startup)
+        contentHost = new FrameLayout(this);
         contentHost.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-        ));
-
-        // Tab 0: Shield Security Dashboard (Jetpack Compose)
-        shieldSwipeRefresh = new SwipeRefreshLayout(this);
-        shieldSwipeRefresh.setColorSchemeColors(UiKit.ACCENT_BLUE);
-        shieldSwipeRefresh.setProgressBackgroundColorSchemeColor(UiKit.BG_CARD);
-        shieldSwipeRefresh.setOnChildScrollUpCallback((parent, child) -> !composeShieldHolder.isScrollAtTop);
-        shieldSwipeRefresh.setOnRefreshListener(() -> {
-            renderShieldSection();
-            shieldSwipeRefresh.setRefreshing(false);
-        });
-        androidx.compose.ui.platform.ComposeView shieldComposeView =
-                com.agy.devhub.compose.ComposeBridge.createShieldDashboardView(
-                        this, composeShieldHolder, createComposeShieldActions());
-        shieldSwipeRefresh.addView(shieldComposeView, new android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-        contentHost.addView(shieldSwipeRefresh, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-        int pad = dp(14);
-
-        // Tab 1: System Tools Console
-        toolsSwipeRefresh = new SwipeRefreshLayout(this);
-        toolsSwipeRefresh.setColorSchemeColors(UiKit.ACCENT_BLUE);
-        toolsSwipeRefresh.setProgressBackgroundColorSchemeColor(UiKit.BG_CARD);
-        toolsSwipeRefresh.setOnChildScrollUpCallback((parent, child) -> !composeSysHolder.isScrollAtTop);
-        toolsSwipeRefresh.setOnRefreshListener(() -> {
-            refreshSystemStatus();
-            toolsSwipeRefresh.setRefreshing(false);
-        });
-        toolsSwipeRefresh.setVisibility(View.GONE);
-
-        androidx.compose.ui.platform.ComposeView sysComposeView =
-                com.agy.devhub.compose.ComposeBridge.createSystemDashboardView(
-                        this, composeSysHolder, createComposeSystemActions());
-        toolsSwipeRefresh.addView(sysComposeView, new android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-        contentHost.addView(toolsSwipeRefresh, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
-        // Tab 2: Multi-tab GeckoView Portal
-        portalContainer = buildPortalContainer();
-        portalContainer.setVisibility(View.GONE);
-        contentHost.addView(portalContainer, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
-        // Tab 3: Vault Stealth & Identity Settings (Jetpack Compose)
-        vaultScroll = com.agy.devhub.compose.ComposeBridge.createSettingsVaultView(
-                this, composeSettingsHolder, createComposeSettingsActions());
-        vaultScroll.setVisibility(View.GONE);
-        contentHost.addView(vaultScroll, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
-        // Tab 4: Dedicated Native OSINT Command Center (Jetpack Compose)
-        osintScroll = com.agy.devhub.compose.ComposeBridge.createOsintDashboardView(
-                this, composeOsintHolder, createComposeOsintActions());
-        osintScroll.setVisibility(View.GONE);
-        contentHost.addView(osintScroll, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
-        // Tab 5: Dedicated Standalone AI Chat & Studio (Jetpack Compose)
-        aiChatView = com.agy.devhub.compose.ComposeBridge.createAiChatView(
-                this, composeAiHolder, createComposeAiActions());
-        aiChatView.setVisibility(View.GONE);
-        contentHost.addView(aiChatView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         rootLayout.addView(contentHost);
 
         // Floating Pill 5-Tab Bottom Navigation Bar (Shield | System | OSINT | Portal | Settings)
@@ -2789,7 +2713,73 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         });
     }
 
+    private void ensureSectionMounted(int section) {
+        if (contentHost == null) return;
+        if (section == 0 && shieldSwipeRefresh == null) {
+            shieldSwipeRefresh = new SwipeRefreshLayout(this);
+            shieldSwipeRefresh.setColorSchemeColors(UiKit.ACCENT_BLUE);
+            shieldSwipeRefresh.setProgressBackgroundColorSchemeColor(UiKit.BG_CARD);
+            shieldSwipeRefresh.setOnChildScrollUpCallback((parent, child) -> !composeShieldHolder.isScrollAtTop);
+            shieldSwipeRefresh.setOnRefreshListener(() -> {
+                renderShieldSection();
+                shieldSwipeRefresh.setRefreshing(false);
+            });
+            androidx.compose.ui.platform.ComposeView shieldComposeView =
+                    com.agy.devhub.compose.ComposeBridge.createShieldDashboardView(
+                            this, composeShieldHolder, createComposeShieldActions());
+            shieldSwipeRefresh.addView(shieldComposeView, new android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            contentHost.addView(shieldSwipeRefresh, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } else if (section == 1 && toolsSwipeRefresh == null) {
+            toolsSwipeRefresh = new SwipeRefreshLayout(this);
+            toolsSwipeRefresh.setColorSchemeColors(UiKit.ACCENT_BLUE);
+            toolsSwipeRefresh.setProgressBackgroundColorSchemeColor(UiKit.BG_CARD);
+            toolsSwipeRefresh.setOnChildScrollUpCallback((parent, child) -> !composeSysHolder.isScrollAtTop);
+            toolsSwipeRefresh.setOnRefreshListener(() -> {
+                refreshSystemStatus();
+                toolsSwipeRefresh.setRefreshing(false);
+            });
+            toolsSwipeRefresh.setVisibility(View.GONE);
+            androidx.compose.ui.platform.ComposeView sysComposeView =
+                    com.agy.devhub.compose.ComposeBridge.createSystemDashboardView(
+                            this, composeSysHolder, createComposeSystemActions());
+            toolsSwipeRefresh.addView(sysComposeView, new android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            contentHost.addView(toolsSwipeRefresh, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } else if (section == 2 && portalContainer == null) {
+            portalContainer = buildPortalContainer();
+            portalContainer.setVisibility(View.GONE);
+            contentHost.addView(portalContainer, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } else if (section == 3 && vaultScroll == null) {
+            vaultScroll = com.agy.devhub.compose.ComposeBridge.createSettingsVaultView(
+                    this, composeSettingsHolder, createComposeSettingsActions());
+            vaultScroll.setVisibility(View.GONE);
+            contentHost.addView(vaultScroll, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } else if (section == 4 && osintScroll == null) {
+            osintScroll = com.agy.devhub.compose.ComposeBridge.createOsintDashboardView(
+                    this, composeOsintHolder, createComposeOsintActions());
+            osintScroll.setVisibility(View.GONE);
+            contentHost.addView(osintScroll, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } else if (section == 5 && aiChatView == null) {
+            aiChatView = com.agy.devhub.compose.ComposeBridge.createAiChatView(
+                    this, composeAiHolder, createComposeAiActions());
+            aiChatView.setVisibility(View.GONE);
+            contentHost.addView(aiChatView, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
+    }
+
     private void switchSection(int section, boolean fromUserTabClick) {
+        ensureSectionMounted(section);
         currentSection = section;
         AiAssistantManager.setCurrentSection(section);
         if (section == 5) aiOrbIsOpen = false;
@@ -2800,12 +2790,20 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         if (prefs != null) {
             prefs.edit().putInt(KEY_LAST_SECTION, section).apply();
         }
+        BrowserTab activePortalTab = getActiveTab();
+        if (activePortalTab != null && activePortalTab.session != null) {
+            try { activePortalTab.session.setActive(section == 2); } catch (Throwable ignored) {}
+        }
 
         if (shieldSwipeRefresh != null) {
             shieldSwipeRefresh.setVisibility(section == 0 ? View.VISIBLE : View.GONE);
         }
-        toolsSwipeRefresh.setVisibility(section == 1 ? View.VISIBLE : View.GONE);
-        portalContainer.setVisibility(section == 2 ? View.VISIBLE : View.GONE);
+        if (toolsSwipeRefresh != null) {
+            toolsSwipeRefresh.setVisibility(section == 1 ? View.VISIBLE : View.GONE);
+        }
+        if (portalContainer != null) {
+            portalContainer.setVisibility(section == 2 ? View.VISIBLE : View.GONE);
+        }
         if (vaultScroll != null) {
             vaultScroll.setVisibility(section == 3 ? View.VISIBLE : View.GONE);
         }
@@ -5686,6 +5684,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
 
     private void updateBlockedPillBadge() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastBadgeUiMs < 240L) return;
+        lastBadgeUiMs = now;
         updatePortalStatusPills();
     }
 
@@ -6616,7 +6617,11 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 tab.progress = progress;
                 tab.loading = progress < 100;
                 if (tab == getActiveTab()) {
-                    runOnUiThread(() -> updateProgressFromTab(tab));
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (progress == 0 || progress == 100 || (now - lastProgressUiMs >= 180L)) {
+                        lastProgressUiMs = now;
+                        runOnUiThread(() -> updateProgressFromTab(tab));
+                    }
                 }
             }
 
@@ -7004,31 +7009,46 @@ public class MainActivity extends androidx.activity.ComponentActivity {
 
     private void saveSessionState() {
         if (prefs == null || !AppSettingsAboutDialog.isKeepSessionStateEnabled(this)) return;
-        try {
-            SharedPreferences.Editor ed = prefs.edit();
-            ed.putInt(KEY_LAST_SECTION, currentSection);
-            if (portalInitialized && !openTabs.isEmpty() && !PrivacySecuritySuite.isGhostMode(this)) {
-                JSONArray arr = new JSONArray();
-                for (BrowserTab tab : openTabs) {
-                    if (tab == null) continue;
-                    String u = tab.url != null ? tab.url : "";
-                    if (u.startsWith("http://127.0.0.1:")) {
-                        if (u.endsWith("/home")) u = "__PORTAL_HOME__";
-                        else if (tab.isPortal) u = "__PORTAL_SELECTED__";
-                    }
-                    JSONObject o = new JSONObject();
-                    o.put("url", u);
-                    o.put("title", tab.title != null ? tab.title : "");
-                    o.put("isPortal", tab.isPortal);
-                    o.put("isPrivate", tab.isPrivate);
-                    arr.put(o);
+        final int sec = currentSection;
+        final boolean hasTabs = portalInitialized && !openTabs.isEmpty() && !PrivacySecuritySuite.isGhostMode(this);
+        final int actIdx = activeTabIndex;
+        final java.util.List<String[]> snapshot = new java.util.ArrayList<>();
+        if (hasTabs) {
+            for (BrowserTab tab : openTabs) {
+                if (tab == null) continue;
+                String u = tab.url != null ? tab.url : "";
+                if (u.startsWith("http://127.0.0.1:")) {
+                    if (u.endsWith("/home")) u = "__PORTAL_HOME__";
+                    else if (tab.isPortal) u = "__PORTAL_SELECTED__";
                 }
-                ed.putString(KEY_OPEN_TABS, arr.toString());
-                ed.putInt(KEY_ACTIVE_TAB_IDX, Math.max(0, Math.min(activeTabIndex, openTabs.size() - 1)));
+                snapshot.add(new String[]{
+                        u,
+                        tab.title != null ? tab.title : "",
+                        tab.isPortal ? "1" : "0",
+                        tab.isPrivate ? "1" : "0"
+                });
             }
-            ed.apply();
-        } catch (Throwable ignored) {
         }
+        bgPerfExec.execute(() -> {
+            try {
+                SharedPreferences.Editor ed = prefs.edit();
+                ed.putInt(KEY_LAST_SECTION, sec);
+                if (hasTabs) {
+                    JSONArray arr = new JSONArray();
+                    for (String[] row : snapshot) {
+                        JSONObject o = new JSONObject();
+                        o.put("url", row[0]);
+                        o.put("title", row[1]);
+                        o.put("isPortal", "1".equals(row[2]));
+                        o.put("isPrivate", "1".equals(row[3]));
+                        arr.put(o);
+                    }
+                    ed.putString(KEY_OPEN_TABS, arr.toString());
+                    ed.putInt(KEY_ACTIVE_TAB_IDX, Math.max(0, Math.min(actIdx, Math.max(0, snapshot.size() - 1))));
+                }
+                ed.apply();
+            } catch (Throwable ignored) {}
+        });
     }
 
     private boolean restoreSavedPortalTabs() {
