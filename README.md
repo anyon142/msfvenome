@@ -1,5 +1,8 @@
 # MSFVENOME v19.2 — Android Security, Privacy & AI Browser Suite
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![Get it on Obtainium](https://img.shields.io/badge/Obtainium-Install%20from%20GitHub-blue.svg)](https://apps.obtainium.im/redirect?r=obtainium://add/https://github.com/anyon142/msfvenome)
+
 **MSFVENOME** is an advanced Android privacy browser, network/DNS firewall, Shizuku system controller, OSINT workbench, and multi-model AI assistant built with **Kotlin 2.2 (Jetpack Compose Material 3)**, **Java 17**, and **Mozilla GeckoView**.
 
 ---

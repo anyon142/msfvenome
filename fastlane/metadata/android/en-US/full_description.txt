@@ -1,0 +1,8 @@
+MSFVENOME is an Android security, privacy browser, network firewall, Shizuku system controller, OSINT workbench, and multi-model AI assistant built with Kotlin (Jetpack Compose Material 3), Java 17, and Mozilla GeckoView.
+
+Features:
+* Portal Browser (Mozilla GeckoView + msf_shield): Ad & tracker blocking, Canvas/WebGL/Audio anti-fingerprinting, Ghost Mode, Strict Tracking Protection, Clean Links, Tab Containers, Reader Mode (+ TTS), and Download Center.
+* Shield & Network Engine: On-device Local DNS VPN filtering with 30+ blocklists (AdGuard, HaGeZi, StevenBlack, URLhaus, PhishTank), Private DNS switcher, DNS/WebRTC Leak Auditor, ShizuWall no-VPN firewall, and LAN /24 Scanner.
+* System Dashboard: Live 0.5s RAM, Storage, CPU & GPU telemetry, 1-Tap Purge RAM, Fast Cache Clean, App Manager, System Debloater, and Split APK Installer via Shizuku (uid=2000).
+* OSINT & Encrypted Vaults: VirusTotal v3 lookup/scan, APK Tracker Scanner, EXIF/GPS Wiper, 3-Pass File Shredder, TOTP 2FA Vault, and Hardware KeyStore AES-256-GCM Password & Cookie Vaults.
+* AI Studio & Floating Glass Orb: Multi-provider failover (OpenRouter, Groq, Gemini, FreeLLMAPI, Custom), live Usage Bar, Multi-Chat sessions, Keep Memory, Auto Model Pool, Shizuku Auto-Loop Agent, and a draggable screen-aware Glass AI Orb.

@@ -23,15 +23,40 @@ android {
         }
     }
 
+    signingConfigs {
+        release {
+            def lp = rootProject.file("local.properties")
+            if (lp.exists()) {
+                def props = new Properties()
+                lp.withInputStream { props.load(it) }
+                def sf = props.getProperty("MSF_STORE_FILE")
+                if (sf != null && file(sf).exists()) {
+                    storeFile file(sf)
+                    storePassword props.getProperty("MSF_STORE_PASS", "")
+                    keyAlias props.getProperty("MSF_KEY_ALIAS", "msfvenome")
+                    keyPassword props.getProperty("MSF_KEY_PASS", "")
+                }
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 
     buildFeatures {

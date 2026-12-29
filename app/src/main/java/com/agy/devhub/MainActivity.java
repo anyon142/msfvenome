@@ -321,7 +321,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     .putString(KEY_SELECTED_FILE, "home")
                     .apply();
         }
-        isArabic = prefs.getBoolean(KEY_LANG_AR, true);
+        boolean defaultAr = "ar".equalsIgnoreCase(java.util.Locale.getDefault().getLanguage());
+        isArabic = prefs.getBoolean(KEY_LANG_AR, defaultAr);
         privateLinksMode = prefs.getBoolean(KEY_PRIVATE_LINKS, false);
         openExternalBrowser = prefs.getBoolean(KEY_OPEN_EXTERNAL, false);
         externalBrowserPkg = prefs.getString(KEY_EXTERNAL_PKG, "");
@@ -607,7 +608,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             } else if (requestCode == REQ_BACKUP_IMPORT) {
                 try {
                     int filesRestored = SecurityBackupHelper.restoreBackupFromUri(this, data.getData());
-                    isArabic = prefs.getBoolean(KEY_LANG_AR, true);
+                    boolean defaultAr = "ar".equalsIgnoreCase(java.util.Locale.getDefault().getLanguage());
+        isArabic = prefs.getBoolean(KEY_LANG_AR, defaultAr);
                     privateLinksMode = prefs.getBoolean(KEY_PRIVATE_LINKS, true);
                     openExternalBrowser = prefs.getBoolean(KEY_OPEN_EXTERNAL, false);
                     externalBrowserPkg = prefs.getString(KEY_EXTERNAL_PKG, "");
