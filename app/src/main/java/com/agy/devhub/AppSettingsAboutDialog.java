@@ -374,8 +374,24 @@ public final class AppSettingsAboutDialog {
         host.addView(banner);
 
         addChangelogRelease(activity, host,
-                "v19.5  —  Build 55  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
+                "v19.6  —  Build 56  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
                 UiKit.ACCENT_GREEN,
+                Strings.t(ar,
+                        "• تصميم جديد بالكامل لواجهة MSFVENOME AI (v19.6):\n"
+                                + "  - شريط علوي نظيف (القائمة + الموديل والتوكنات + زر الأدوات) وقائمة جلسات منسدلة.\n"
+                                + "  - بطاقة عمل حية أثناء التنفيذ توضح الخطوات والأمر الجاري مع زر إيقاف فوري.\n"
+                                + "  - بطاقة موافقة برتقالية واضحة لأوامر Shizuku (موافقة / رفض) وتفاصيل قابلة للطي في الردود.\n"
+                                + "  - نافذة الأدوات السفلية (الذاكرة، Shizuku، Auto Pool، Auto-Loop، توليد الصور) وشريط إدخال أحادي الصف (+).",
+                        "• Clean Redesigned MSFVENOME AI Interface (v19.6):\n"
+                                + "  - Minimal top header (Sessions menu, active model/tokens, Tools pill) with clean Sessions drawer.\n"
+                                + "  - Live Working Progress card showing step checklist, active command box, and Stop button.\n"
+                                + "  - Amber Command Approval card (Approve / Reject) for Shizuku commands and collapsible reply details.\n"
+                                + "  - Dedicated Tools bottom sheet (Memory, Shizuku, Auto Pool, Auto-Loop, Image Gen) and single-row (+) composer."
+                ));
+
+        addChangelogRelease(activity, host,
+                "v19.5  —  Build 55",
+                UiKit.ACCENT_BLUE,
                 Strings.t(ar,
                         "• إصلاح تجمّد التطبيق (ANR) وتسريع الإقلاع (v19.5):\n"
                                 + "  - نقل تحميل قوائم الحجب (226k+ نطاق) إلى خيط خلفي غير حاجز (Non-blocking) لمنع تجمّد الشاشة الرئيسية.\n"
