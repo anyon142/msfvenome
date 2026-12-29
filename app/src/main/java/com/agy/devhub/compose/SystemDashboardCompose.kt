@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 
 data class SystemUiState(
     val isArabic: Boolean = false,
-    val versionName: String = "19.6",
+    val versionName: String = "20.0",
     val usedRamGb: Float = 0.0f,
     val totalRamGb: Float = 0.0f,
     val ramFreePct: Int = 0,

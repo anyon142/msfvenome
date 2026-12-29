@@ -73,7 +73,8 @@ data class AiChatUiState(
     val agentStepText: String = "",
     val agentTraceLogs: List<String> = emptyList(),
     val activeModelDisplay: String = "",
-    val usageSummary: String = ""
+    val usageSummary: String = "",
+    val floatingOrbEnabled: Boolean = true
 )
 
 interface AiChatComposeActions {
@@ -100,6 +101,7 @@ interface AiChatComposeActions {
     fun onToggleAutoLoop()
     fun onStopAgent()
     fun onRunAppAction(action: String)
+    fun onToggleFloatingOrb()
 }
 
 @Composable
@@ -673,6 +675,12 @@ private fun ToolsModalOverlay(
                     subtitle = if (ar) "وضع Gen Image" else "Gen Image mode",
                     checked = imageGenMode,
                     onCheckedChange = { onToggleImageGen() }
+                )
+                ToolSwitchCard(
+                    title = if (ar) "الكرة العائمة" else "Floating AI Orb",
+                    subtitle = if (ar) "إظهار أو إخفاء الكرة العائمة فوق الشاشات" else "Show or hide floating glass orb",
+                    checked = state.floatingOrbEnabled,
+                    onCheckedChange = { actions.onToggleFloatingOrb() }
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))

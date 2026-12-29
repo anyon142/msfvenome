@@ -283,6 +283,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             new com.agy.devhub.compose.ComposeBridge.AiOrbStateHolder();
     private androidx.compose.ui.platform.ComposeView composeOrbView;
     private boolean aiOrbIsOpen = false;
+    private boolean aiOrbEnabled = true;
     private final com.agy.devhub.compose.ComposeBridge.DockStateHolder composeDockHolder =
             new com.agy.devhub.compose.ComposeBridge.DockStateHolder();
     private androidx.compose.ui.platform.ComposeView composeDockView;
@@ -330,6 +331,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         autoOpenSavedPortal = prefs.getBoolean(KEY_AUTO_OPEN_SAVED, true);
         desktopUserAgent = prefs.getBoolean(KEY_DESKTOP_UA, false);
         etpStrictMode = prefs.getBoolean(KEY_ETP_STRICT, false);
+        aiOrbEnabled = prefs.getBoolean("ai_floating_orb_enabled", true);
 
         ThemeStudioManager.applyTheme(this);
         getWindow().setStatusBarColor(UiKit.BG_BAR);
@@ -2996,7 +2998,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 new com.agy.devhub.compose.SettingsUiState(
                         isArabic,
                         AppBrandingManager.getDisplayName(this),
-                        "19.6",
+                        "20.0",
                         PrivacySecuritySuite.isGhostMode(this),
                         PortalPrivacyShield.isCfBypassEnabled(this),
                         PortalPrivacyShield.isRawBrowsingEnabled(this),
@@ -3055,7 +3057,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             }
             @Override public void onOpenVpnBlocklists() { ShieldAndVaultViews.showShieldVpnBlocklistsModal(MainActivity.this, isArabic, createDashboardCallbacks()); }
             @Override public void onOpenFingerprintSpoof() { FingerprintSpoofStudio.show(MainActivity.this, sGeckoRuntime, isArabic, u -> { switchSection(2, false); openUrlInPortalOrNewTab(u); }, MainActivity.this::applyContentBlockingSettings); }
-            @Override public void onOpenApkScanner() { ApkSecurityScannerDialog.show(MainActivity.this, isArabic); }
+            @Override public void onOpenApkScanner() { ApkSecurityScannerDialog.show(MainActivity.this, isArabic, MainActivity.this::sendPromptToAiFromTool); }
+            @Override public void onOpenSpyDetector() { BackgroundSpyDetectorDialog.show(MainActivity.this, shizukuHelper, isArabic, MainActivity.this::sendPromptToAiFromTool); }
+            @Override public void onOpenWifiDnsGuard() { WifiDnsHijackGuardDialog.show(MainActivity.this, shizukuHelper, isArabic, MainActivity.this::sendPromptToAiFromTool); }
             @Override public void onOpenThreatIntel() { ThreatIntelHelper.showDialog(MainActivity.this, "", isArabic); }
             @Override public void onOpenPermMonitor() { PermissionMonitorDialog.show(MainActivity.this, shizukuHelper, isArabic, MainActivity.this::launchPermissionJsonExport); }
             @Override public void onOpenSecurityAuditor() { PrivacySecuritySuite.showSecurityAuditorDialog(MainActivity.this, shizukuHelper, isArabic); }
@@ -4050,9 +4054,22 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                         aiAgentStepText,
                         new java.util.ArrayList<>(aiAgentTraceLogs),
                         AiAssistantManager.getActiveModelDisplayPublic(this),
-                        AiAssistantManager.getUsageSummaryPublic(this)
+                        AiAssistantManager.getUsageSummaryPublic(this),
+                        aiOrbEnabled
                 )
         );
+    }
+
+    private void sendPromptToAiFromTool(String prompt) {
+        if (prompt == null || prompt.trim().isEmpty()) return;
+        runOnUiThread(() -> {
+            switchSection(5, false);
+            if (aiChatView != null) {
+                aiChatView.post(() -> createComposeAiActions().onSendPrompt(prompt));
+            } else {
+                createComposeAiActions().onSendPrompt(prompt);
+            }
+        });
     }
 
     private com.agy.devhub.compose.AiChatComposeActions createComposeAiActions() {
@@ -4237,12 +4254,24 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     pushComposeOrbState();
                 }));
             }
+            @Override public void onToggleFloatingOrb() {
+                aiOrbEnabled = !aiOrbEnabled;
+                if (!aiOrbEnabled) aiOrbIsOpen = false;
+                if (prefs != null) {
+                    prefs.edit().putBoolean("ai_floating_orb_enabled", aiOrbEnabled).apply();
+                }
+                pushComposeOrbState();
+                pushComposeAiState();
+            }
         };
     }
 
     private void pushComposeOrbState() {
         boolean locked = lockOverlayView != null && lockOverlayView.getParent() != null;
-        boolean visible = !locked && currentSection != 5;
+        boolean visible = aiOrbEnabled && !locked && currentSection != 5;
+        if (composeOrbView != null) {
+            composeOrbView.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
         String title;
         String summary;
         java.util.List<com.agy.devhub.compose.AiOrbQuickChip> chips = new java.util.ArrayList<>();
@@ -4283,7 +4312,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     Strings.t(isArabic, "افحص اتصال الشبكة والـ DNS الحالي عبر Shizuku", "Inspect current network and DNS via Shizuku")));
         } else {
             title = Strings.t(isArabic, "مساعد الإعدادات", "Settings Specialist");
-            summary = "MSFVENOME v19.6";
+            summary = "MSFVENOME v20.0";
             chips.add(new com.agy.devhub.compose.AiOrbQuickChip(Strings.t(isArabic, "فحص الحالة", "Status"),
                     Strings.t(isArabic, "اعرض ملخص حالة التطبيق والنظام الآن", "Show summary of app and system status")));
         }
@@ -4724,7 +4753,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 composeSysHolder,
                 new com.agy.devhub.compose.SystemUiState(
                         isArabic,
-                        "19.6",
+                        "20.0",
                         usedGb,
                         totalGb,
                         freePct,

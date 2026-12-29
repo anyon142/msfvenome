@@ -147,6 +147,10 @@ public final class ApkSecurityScannerDialog {
     }
 
     public static void show(Activity activity, boolean ar) {
+        show(activity, ar, null);
+    }
+
+    public static void show(Activity activity, boolean ar, java.util.function.Consumer<String> onAskAi) {
         LinearLayout body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
 
@@ -169,46 +173,93 @@ public final class ApkSecurityScannerDialog {
         body.addView(search, sLp);
 
         PackageManager pm = activity.getPackageManager();
-        List<ApplicationInfo> allApps = new ArrayList<>();
-        for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
+        List<ApplicationInfo> installedAll = pm.getInstalledApplications(PackageManager.MATCH_UNINSTALLED_PACKAGES);
+        List<ApplicationInfo> userApps = new ArrayList<>();
+        for (ApplicationInfo ai : installedAll) {
             if ((ai.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
-                allApps.add(ai);
+                userApps.add(ai);
             }
         }
-        Collections.sort(allApps, (a, b) -> a.loadLabel(pm).toString()
+        Collections.sort(installedAll, (a, b) -> a.loadLabel(pm).toString()
+                .compareToIgnoreCase(b.loadLabel(pm).toString()));
+        Collections.sort(userApps, (a, b) -> a.loadLabel(pm).toString()
                 .compareToIgnoreCase(b.loadLabel(pm).toString()));
 
+        final boolean[] includeSystem = {false};
+        final int[] displayLimit = {50};
+
+        TextView sysToggleBtn = UiKit.makePill(activity,
+                Strings.t(ar, "تضمين تطبيقات النظام: لا (" + installedAll.size() + " إجمالي)",
+                        "Include System Apps: OFF (" + installedAll.size() + " total)"),
+                UiKit.BG_CARD_ALT, UiKit.BORDER, UiKit.TEXT_MAIN, 11f, 9);
+        sysToggleBtn.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        stLp.bottomMargin = UiKit.dp(activity, 6);
+        body.addView(sysToggleBtn, stLp);
+
         TextView batchBtn = UiKit.makePill(activity,
-                Strings.t(ar, "فحص شامل سريع لكل تطبيقات المستخدم (" + allApps.size() + ")",
-                        "Quick Batch Audit All User APKs (" + allApps.size() + ")"),
+                Strings.t(ar, "فحص شامل سريع لكل تطبيقات المستخدم (" + userApps.size() + ")",
+                        "Quick Batch Audit All User APKs (" + userApps.size() + ")"),
                 UiKit.ACCENT_PURPLE, Color.TRANSPARENT, Color.WHITE, 11.5f, 10);
         batchBtn.setGravity(android.view.Gravity.CENTER);
         LinearLayout.LayoutParams bbLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         bbLp.bottomMargin = UiKit.dp(activity, 8);
-        batchBtn.setOnClickListener(v -> runBatchAuditDialog(activity, pm, allApps, ar));
+        batchBtn.setOnClickListener(v -> runBatchAuditDialog(activity, pm, includeSystem[0] ? installedAll : userApps, ar));
         body.addView(batchBtn, bbLp);
 
         LinearLayout listHost = new LinearLayout(activity);
         listHost.setOrientation(LinearLayout.VERTICAL);
         body.addView(listHost);
 
+        final android.app.AlertDialog[] pickerHolder = new android.app.AlertDialog[1];
         Runnable[] render = new Runnable[1];
+        sysToggleBtn.setOnClickListener(v -> {
+            includeSystem[0] = !includeSystem[0];
+            displayLimit[0] = 50;
+            sysToggleBtn.setText(includeSystem[0]
+                    ? Strings.t(ar, "تضمين تطبيقات النظام: نعم (" + installedAll.size() + ")",
+                            "Include System Apps: ON (" + installedAll.size() + ")")
+                    : Strings.t(ar, "تضمين تطبيقات النظام: لا (" + installedAll.size() + " إجمالي)",
+                            "Include System Apps: OFF (" + installedAll.size() + " total)"));
+            render[0].run();
+        });
+
         render[0] = () -> {
             listHost.removeAllViews();
             String q = search.getText() != null ? search.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
-            int count = 0;
-            for (ApplicationInfo ai : allApps) {
+            List<ApplicationInfo> sourceList = includeSystem[0] ? installedAll : userApps;
+            List<ApplicationInfo> matched = new ArrayList<>();
+            for (ApplicationInfo ai : sourceList) {
                 String label = ai.loadLabel(pm).toString();
                 if (!q.isEmpty() && !label.toLowerCase(Locale.ROOT).contains(q)
                         && !ai.packageName.toLowerCase(Locale.ROOT).contains(q)) {
                     continue;
                 }
-                count++;
-                if (count > 50) break;
+                matched.add(ai);
+            }
+            int cap = q.isEmpty() ? Math.min(displayLimit[0], matched.size()) : matched.size();
+            for (int i = 0; i < cap; i++) {
+                ApplicationInfo ai = matched.get(i);
+                String label = ai.loadLabel(pm).toString();
                 LinearLayout row = UiKit.makeOptionRow(activity, label, ai.packageName, false, UiKit.ACCENT_BLUE);
-                row.setOnClickListener(v -> scanAndShowReport(activity, pm, ai, label, ar));
+                row.setOnClickListener(v -> scanAndShowReport(activity, pm, ai, label, ar, onAskAi, pickerHolder[0]));
                 listHost.addView(row);
+            }
+            if (q.isEmpty() && cap < matched.size()) {
+                TextView moreBtn = UiKit.makePill(activity,
+                        Strings.t(ar, "عرض الكل (" + matched.size() + " تطبيق)", "Show All (" + matched.size() + " apps)"),
+                        UiKit.BG_CARD_ALT, UiKit.ACCENT_BLUE, UiKit.ACCENT_BLUE, 11.5f, 10);
+                moreBtn.setGravity(android.view.Gravity.CENTER);
+                LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                mLp.topMargin = UiKit.dp(activity, 8);
+                moreBtn.setOnClickListener(v -> {
+                    displayLimit[0] = matched.size();
+                    render[0].run();
+                });
+                listHost.addView(moreBtn, mLp);
             }
         };
 
@@ -227,6 +278,7 @@ public final class ApkSecurityScannerDialog {
                 body,
                 Strings.t(ar, "إغلاق", "Close")
         );
+        pickerHolder[0] = d;
         if (d.getWindow() != null) {
             d.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
@@ -234,7 +286,9 @@ public final class ApkSecurityScannerDialog {
     }
 
     private static void scanAndShowReport(
-            Activity activity, PackageManager pm, ApplicationInfo ai, String label, boolean ar
+            Activity activity, PackageManager pm, ApplicationInfo ai, String label, boolean ar,
+            java.util.function.Consumer<String> onAskAi,
+            android.app.AlertDialog pickerDlg
     ) {
         LinearLayout body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -277,6 +331,24 @@ public final class ApkSecurityScannerDialog {
         TextView copyBtn = UiKit.makePill(activity, Strings.t(ar, "نسخ", "Copy"),
                 UiKit.BG_CARD_ALT, UiKit.BORDER, UiKit.TEXT_MAIN, 11f, 9);
         btns.addView(copyBtn);
+        final android.app.AlertDialog[] reportHolder = new android.app.AlertDialog[1];
+        if (onAskAi != null) {
+            TextView aiBtn = UiKit.makePill(activity, Strings.t(ar, "اسأل AI", "Ask AI"),
+                    UiKit.ACCENT_GREEN, Color.TRANSPARENT, Color.BLACK, 11f, 9);
+            LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            aLp.setMarginStart(UiKit.dp(activity, 5));
+            aiBtn.setOnClickListener(v -> {
+                String reportTxt = out.getText() != null ? out.getText().toString() : "";
+                if (reportHolder[0] != null) reportHolder[0].dismiss();
+                if (pickerDlg != null) pickerDlg.dismiss();
+                onAskAi.accept(
+                        (ar ? "حلل تقرير فحص الـ APK التالي واقترح خطوات حماية أو أوامر Shizuku آمنة إذا وجدت مخاطر:\n\n"
+                                : "Analyze this APK security scan report and suggest safe protection steps or Shizuku fixes if needed:\n\n")
+                                + reportTxt);
+            });
+            btns.addView(aiBtn, aLp);
+        }
         body.addView(btns);
 
         final String[] shaHolder = {""};
@@ -339,7 +411,7 @@ public final class ApkSecurityScannerDialog {
             Toast.makeText(activity, Strings.t(ar, "تم النسخ", "Copied"), Toast.LENGTH_SHORT).show();
         });
 
-        UiKit.showStyledModal(activity, label, ai.packageName, body, Strings.t(ar, "إغلاق", "Close"));
+        reportHolder[0] = UiKit.showStyledModal(activity, label, ai.packageName, body, Strings.t(ar, "إغلاق", "Close"));
     }
 
     @SuppressWarnings("deprecation")

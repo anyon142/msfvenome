@@ -163,22 +163,42 @@ public final class ApkIntegrityAndDebloatDialog {
 
         List<String[]> apps = new ArrayList<>();
         Handler h = new Handler(Looper.getMainLooper());
+        final int[] displayLimit = {50};
 
-        Runnable render = () -> {
+        Runnable[] renderHolder = new Runnable[1];
+        renderHolder[0] = () -> {
             listHost.removeAllViews();
             String q = search.getText() != null ? search.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
-            int n = 0;
+            List<String[]> matched = new ArrayList<>();
             for (String[] a : apps) {
                 if (!q.isEmpty() && !a[0].toLowerCase(Locale.ROOT).contains(q) && !a[1].toLowerCase(Locale.ROOT).contains(q)) {
                     continue;
                 }
-                if (n >= 50) break;
-                n++;
+                matched.add(a);
+            }
+            int cap = q.isEmpty() ? Math.min(displayLimit[0], matched.size()) : matched.size();
+            for (int i = 0; i < cap; i++) {
+                String[] a = matched.get(i);
                 LinearLayout row = UiKit.makeOptionRow(activity, a[1], a[0], false, UiKit.ACCENT_BLUE);
                 row.setOnClickListener(v -> showPackageDigestModal(activity, ar, a[0], a[1]));
                 listHost.addView(row);
             }
+            if (q.isEmpty() && cap < matched.size()) {
+                TextView moreBtn = UiKit.makePill(activity,
+                        Strings.t(ar, "عرض الكل (" + matched.size() + " تطبيق)", "Show All (" + matched.size() + " apps)"),
+                        UiKit.BG_CARD_ALT, UiKit.ACCENT_BLUE, UiKit.ACCENT_BLUE, 11.5f, 10);
+                moreBtn.setGravity(android.view.Gravity.CENTER);
+                LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                mLp.topMargin = UiKit.dp(activity, 8);
+                moreBtn.setOnClickListener(v -> {
+                    displayLimit[0] = matched.size();
+                    renderHolder[0].run();
+                });
+                listHost.addView(moreBtn, mLp);
+            }
         };
+        Runnable render = renderHolder[0];
 
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -188,7 +208,7 @@ public final class ApkIntegrityAndDebloatDialog {
 
         Executors.newSingleThreadExecutor().execute(() -> {
             PackageManager pm = activity.getPackageManager();
-            List<ApplicationInfo> list = pm.getInstalledApplications(0);
+            List<ApplicationInfo> list = pm.getInstalledApplications(PackageManager.MATCH_UNINSTALLED_PACKAGES);
             List<String[]> built = new ArrayList<>(list.size());
             for (ApplicationInfo ai : list) {
                 CharSequence lbl = pm.getApplicationLabel(ai);

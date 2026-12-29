@@ -374,8 +374,24 @@ public final class AppSettingsAboutDialog {
         host.addView(banner);
 
         addChangelogRelease(activity, host,
-                "v19.6  —  Build 56  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
+                "v20.0  —  Build 57  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
                 UiKit.ACCENT_GREEN,
+                Strings.t(ar,
+                        "• الترقية الكبرى للأمان والذكاء الاصطناعي (v20.0):\n"
+                                + "  - كاشف التجسس الصامت (Background Spy Detector): رصد التطبيقات التي تستخدم الكاميرا أو الميكروفون أو الموقع أو الحافظة في الخلفية عبر AppOps مع حظر فوري بضغطة واحدة.\n"
+                                + "  - حارس الواي فاي و DNS (Wi-Fi & DNS Hijack Guard): فحص تلاعب DNS وبوابات الشبكات العامة مع تفعيل Quad9 / Cloudflare DoT بضغطة واحدة.\n"
+                                + "  - زر «اسأل AI» داخل نتائج فحص الـ APK وكاشف التجسس وحارس الشبكة لشرح المخاطر واقتراح الحلول.\n"
+                                + "  - إزالة حد الـ 50 تطبيقاً في القوائم وإضافة خيار عرض تطبيقات النظام والمحذوفة جزئياً.",
+                        "• Major Security & AI Integration Release (v20.0):\n"
+                                + "  - Background Spy Detector: Audits silent/background Camera, Mic, Location, Clipboard & Contacts AppOps via Shizuku with 1-tap Ignore.\n"
+                                + "  - Wi-Fi & DNS Hijack Guard: Probes active link, gateway, DNS servers & captive portals with 1-tap Quad9/Cloudflare DoT fix.\n"
+                                + "  - Inline «Ask AI» Explain & Fix buttons inside APK Scanner, Spy Detector, and Wi-Fi Guard.\n"
+                                + "  - Removed 50-app list caps (added Show All pagination) and added System Apps toggle."
+                ));
+
+        addChangelogRelease(activity, host,
+                "v19.6  —  Build 56",
+                UiKit.ACCENT_BLUE,
                 Strings.t(ar,
                         "• تصميم جديد بالكامل لواجهة MSFVENOME AI (v19.6):\n"
                                 + "  - شريط علوي نظيف (القائمة + الموديل والتوكنات + زر الأدوات) وقائمة جلسات منسدلة.\n"

@@ -52,6 +52,8 @@ interface ShieldDashboardActions {
     fun onOpenVpnBlocklists()
     fun onOpenFingerprintSpoof()
     fun onOpenApkScanner()
+    fun onOpenSpyDetector()
+    fun onOpenWifiDnsGuard()
     fun onOpenThreatIntel()
     fun onOpenPermMonitor()
     fun onOpenSecurityAuditor()
@@ -320,6 +322,11 @@ fun ShieldDashboardScreen(
             }
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BentoActionCard(Icons.Rounded.VisibilityOff, MsfColors.Danger, if (ar) "كاشف التجسس" else "Spy Detector", if (ar) "كاميرا وميكروفون بالخلفية" else "Silent AppOps audit", if (ar) "فحص" else "Audit", Modifier.weight(1f), actions::onOpenSpyDetector)
+                BentoActionCard(Icons.Rounded.Security, MsfColors.Teal, if (ar) "حارس الواي فاي وDNS" else "Wi-Fi & DNS Guard", if (ar) "كشف التلاعب والتنصت" else "Hijack & DoT check", if (ar) "فحص" else "Probe", Modifier.weight(1f), actions::onOpenWifiDnsGuard)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BentoActionCard(Icons.Rounded.BluetoothSearching, MsfColors.PurplePrimary, "Wireless Radar", "BLE & Wi-Fi telemetry", "Radar", Modifier.weight(1f), actions::onOpenWirelessRadar)
                 BentoActionCard(Icons.Rounded.PlayArrow, MsfColors.Orange, "Playbooks", "1-tap security presets", "Run", Modifier.weight(1f), actions::onOpenSecurityPlaybooks)
             }
@@ -377,7 +384,7 @@ fun ShieldDashboardScreen(
 data class SettingsUiState(
     val isArabic: Boolean = false,
     val appName: String = "MSFVENOME",
-    val versionName: String = "19.6",
+    val versionName: String = "20.0",
     val ghostMode: Boolean = false,
     val cfFix: Boolean = false,
     val rawMode: Boolean = false,
