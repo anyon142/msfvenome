@@ -374,8 +374,20 @@ public final class AppSettingsAboutDialog {
         host.addView(banner);
 
         addChangelogRelease(activity, host,
-                "v19.3  —  Build 53  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
+                "v19.4  —  Build 54  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
                 UiKit.ACCENT_GREEN,
+                Strings.t(ar,
+                        "• إصلاح بوابة المواقع (OSINT Launchpad v2 Pro Fixed) (v19.4):\n"
+                                + "  - استبدال ملف البوابة المدمج بالنسخة المُصلحة (launchpad_v2_pro_fixed.html) وإصلاح خطأ JavaScript في كود الحركة.\n"
+                                + "  - تحديث قاعدة أدوات OSINT المدمجة ومسح أي نسخة قديمة مُخزنة تلقائياً لضمان عمل البوابة دون أخطاء.",
+                        "• OSINT Launchpad v2 Pro Portal Fix (v19.4):\n"
+                                + "  - Updated built-in launchpad.html to launchpad_v2_pro_fixed.html, fixing the JS syntax error and refreshing the curated OSINT links.\n"
+                                + "  - Auto-clears stale cached 491,158-byte primary_override.html on upgrade so the fixed Portal loads immediately."
+                ));
+
+        addChangelogRelease(activity, host,
+                "v19.3  —  Build 53",
+                UiKit.ACCENT_BLUE,
                 Strings.t(ar,
                         "• ترقية أدوات Shield و System وإصلاح بوابة OSINT (v19.3):\n"
                                 + "  - التأكد من بوابة OSINT Launchpad v2 Pro المدمجة (1,916 أداة) + إضافة زر استعادة فورية للبوابة المدمجة (/reset-primary) في Start Hub.\n"

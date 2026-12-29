@@ -100,6 +100,10 @@ public final class LocalPortalServer {
     public LocalPortalServer(Context context) throws IOException {
         this.appContext = context.getApplicationContext();
         this.defaultHtmlBytes = readAsset(appContext, "launchpad.html");
+        File override = new File(new File(appContext.getFilesDir(), CUSTOM_DIR), PRIMARY_OVERRIDE_FILE);
+        if (override.exists() && override.isFile() && override.length() == 491158L) {
+            clearPrimaryOverride(appContext);
+        }
     }
 
     public synchronized void start() throws IOException {
@@ -172,7 +176,7 @@ public final class LocalPortalServer {
         }
         return new PrimaryFileInfo(false,
                 Strings.t(ar, "بوابة OSINT v2 Pro المدمجة (1,916 أداة)", "OSINT Launchpad v2 Pro (Built-in)"),
-                491158L);
+                491663L);
     }
 
     public static PrimaryFileInfo setPrimaryOverride(Context ctx, Uri uri) throws IOException {
