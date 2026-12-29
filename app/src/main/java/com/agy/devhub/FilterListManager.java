@@ -46,6 +46,7 @@ public final class FilterListManager {
     private static final String KEY_WHITELIST = "custom_allow_json";
     private static final String KEY_CUSTOM_URLS = "custom_urls_json";
     private static final String KEY_BLOCKER_ENABLED = "tracker_blocker_enabled";
+    private static final String KEY_CACHED_COUNT = "cached_domain_count";
     private static final String CACHE_FILE = "msf_blocklist.txt";
     private static final int MAX_SYNC_DOMAINS = 250000;
     private static final int MAX_EXT_DOMAINS = 55000;
@@ -244,7 +245,7 @@ public final class FilterListManager {
             "coin-hive.com", "coinhive.com", "authedmine.com", "crypto-loot.com"
     };
 
-    private static FilterListManager sInstance;
+    private static volatile FilterListManager sInstance;
 
     private final Context appCtx;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -253,22 +254,35 @@ public final class FilterListManager {
 
     private final Set<String> activeDomains = new LinkedHashSet<>();
     private final List<BlockedHit> recentBlocked = new ArrayList<>();
-    private long totalBlockedCount = 0;
-    private long trackerBlockedCount = 0;
-    private long adBlockedCount = 0;
-    private long connectionBlockedCount = 0;
+    private volatile int cachedDomainCount = BASELINE_DOMAINS.length;
+    private volatile long totalBlockedCount = 0;
+    private volatile long trackerBlockedCount = 0;
+    private volatile long adBlockedCount = 0;
+    private volatile long connectionBlockedCount = 0;
     private final java.util.Map<String, Integer> perSiteCounts = new java.util.LinkedHashMap<>();
 
-    public static synchronized FilterListManager get(Context ctx) {
-        if (sInstance == null) {
-            sInstance = new FilterListManager(ctx.getApplicationContext());
+    public static FilterListManager get(Context ctx) {
+        FilterListManager inst = sInstance;
+        if (inst == null) {
+            synchronized (FilterListManager.class) {
+                inst = sInstance;
+                if (inst == null) {
+                    inst = new FilterListManager(ctx.getApplicationContext());
+                    sInstance = inst;
+                }
+            }
         }
-        return sInstance;
+        return inst;
     }
 
     private FilterListManager(Context ctx) {
         this.appCtx = ctx;
-        reloadFromDisk();
+        this.cachedDomainCount = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getInt(KEY_CACHED_COUNT, BASELINE_DOMAINS.length);
+        synchronized (this) {
+            activeDomains.addAll(Arrays.asList(BASELINE_DOMAINS));
+        }
+        executor.execute(this::reloadFromDisk);
     }
 
     public boolean isBlockerEnabled() {
@@ -301,11 +315,11 @@ public final class FilterListManager {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date(ms));
     }
 
-    public synchronized int getActiveDomainCount() {
-        return activeDomains.size();
+    public int getActiveDomainCount() {
+        return cachedDomainCount;
     }
 
-    public synchronized long getTotalBlockedCount() {
+    public long getTotalBlockedCount() {
         return totalBlockedCount;
     }
 
@@ -345,9 +359,9 @@ public final class FilterListManager {
         } catch (Throwable ignored) {}
     }
 
-    public synchronized long getTrackerBlockedCount() { return trackerBlockedCount; }
-    public synchronized long getAdBlockedCount() { return adBlockedCount; }
-    public synchronized long getConnectionBlockedCount() { return connectionBlockedCount + LocalDnsVpnService.totalBlocked; }
+    public long getTrackerBlockedCount() { return trackerBlockedCount; }
+    public long getAdBlockedCount() { return adBlockedCount; }
+    public long getConnectionBlockedCount() { return connectionBlockedCount + LocalDnsVpnService.totalBlocked; }
 
     public long getTodayBlockedCount() {
         String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
@@ -464,8 +478,13 @@ public final class FilterListManager {
         next.remove("cloudflare.com");
         next.remove("challenges.cloudflare.com");
         next.remove("static.cloudflareinsights.com");
-        activeDomains.clear();
-        activeDomains.addAll(next);
+        synchronized (this) {
+            activeDomains.clear();
+            activeDomains.addAll(next);
+            cachedDomainCount = activeDomains.size();
+        }
+        appCtx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_CACHED_COUNT, cachedDomainCount).apply();
     }
 
     public synchronized List<String> getDomainsForExtensionSync() {

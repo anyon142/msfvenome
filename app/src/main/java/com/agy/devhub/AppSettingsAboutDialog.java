@@ -374,8 +374,22 @@ public final class AppSettingsAboutDialog {
         host.addView(banner);
 
         addChangelogRelease(activity, host,
-                "v19.4  —  Build 54  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
+                "v19.5  —  Build 55  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
                 UiKit.ACCENT_GREEN,
+                Strings.t(ar,
+                        "• إصلاح تجمّد التطبيق (ANR) وتسريع الإقلاع (v19.5):\n"
+                                + "  - نقل تحميل قوائم الحجب (226k+ نطاق) إلى خيط خلفي غير حاجز (Non-blocking) لمنع تجمّد الشاشة الرئيسية.\n"
+                                + "  - إزالة تهيئة RSA/Conscrypt المتزامنة من الخيط الرئيسي في BuiltInAdbManager.\n"
+                                + "  - إيقاف مؤقت التحديث الحي (0.5s) تلقائياً عند الخروج من تبويب System لتخفيف استهلاك المعالج.",
+                        "• ANR Fix & Fast Cold-Start Optimization (v19.5):\n"
+                                + "  - Moved 226k+ FilterListManager domain loading off the main UI thread with instant cached rule counts.\n"
+                                + "  - Removed blocking Conscrypt/RSA identity I/O from BuiltInAdbManager.get() on the UI thread.\n"
+                                + "  - Paused the 0.5s System telemetry ticker when MainActivity is paused to prevent excessive CPU usage."
+                ));
+
+        addChangelogRelease(activity, host,
+                "v19.4  —  Build 54",
+                UiKit.ACCENT_BLUE,
                 Strings.t(ar,
                         "• إصلاح بوابة المواقع (OSINT Launchpad v2 Pro Fixed) (v19.4):\n"
                                 + "  - استبدال ملف البوابة المدمج بالنسخة المُصلحة (launchpad_v2_pro_fixed.html) وإصلاح خطأ JavaScript في كود الحركة.\n"

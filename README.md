@@ -1,4 +1,4 @@
-# MSFVENOME v19.4 — Android Security, Privacy & AI Browser Suite
+# MSFVENOME v19.5 — Android Security, Privacy & AI Browser Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 [![Get it on Obtainium](https://img.shields.io/badge/Obtainium-Install%20from%20GitHub-blue.svg)](https://apps.obtainium.im/redirect?r=obtainium://add/https://github.com/anyon142/msfvenome)

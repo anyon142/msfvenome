@@ -49,8 +49,8 @@ public final class BuiltInAdbManager extends AbsAdbConnectionManager {
         void onConnectServiceFound(String host, int port);
     }
 
-    private static BuiltInAdbManager sInstance;
-    private static boolean conscryptInstalled = false;
+    private static volatile BuiltInAdbManager sInstance;
+    private static volatile boolean conscryptInstalled = false;
 
     private final Context appCtx;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -63,17 +63,22 @@ public final class BuiltInAdbManager extends AbsAdbConnectionManager {
 
     private BuiltInAdbManager(Context ctx) {
         this.appCtx = ctx.getApplicationContext();
-        installConscryptSafe();
         setApi(Build.VERSION.SDK_INT);
         setTimeout(8, TimeUnit.SECONDS);
-        loadOrCreateIdentity();
     }
 
-    public static synchronized BuiltInAdbManager get(Context ctx) {
-        if (sInstance == null) {
-            sInstance = new BuiltInAdbManager(ctx);
+    public static BuiltInAdbManager get(Context ctx) {
+        BuiltInAdbManager inst = sInstance;
+        if (inst == null) {
+            synchronized (BuiltInAdbManager.class) {
+                inst = sInstance;
+                if (inst == null) {
+                    inst = new BuiltInAdbManager(ctx);
+                    sInstance = inst;
+                }
+            }
         }
-        return sInstance;
+        return inst;
     }
 
     private static void installConscryptSafe() {

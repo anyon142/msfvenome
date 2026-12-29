@@ -453,8 +453,11 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         }
     }
 
+    private volatile boolean activityResumed = false;
+
     @Override
     protected void onPause() {
+        activityResumed = false;
         saveSessionState();
         super.onPause();
     }
@@ -462,6 +465,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        activityResumed = true;
         PrivacySecuritySuite.scheduleClipboardWipe(this);
         updatePortalStatusPills();
         if (currentSection == 0) {
@@ -2992,7 +2996,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 new com.agy.devhub.compose.SettingsUiState(
                         isArabic,
                         AppBrandingManager.getDisplayName(this),
-                        "19.4",
+                        "19.5",
                         PrivacySecuritySuite.isGhostMode(this),
                         PortalPrivacyShield.isCfBypassEnabled(this),
                         PortalPrivacyShield.isRawBrowsingEnabled(this),
@@ -4279,7 +4283,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     Strings.t(isArabic, "افحص اتصال الشبكة والـ DNS الحالي عبر Shizuku", "Inspect current network and DNS via Shizuku")));
         } else {
             title = Strings.t(isArabic, "مساعد الإعدادات", "Settings Specialist");
-            summary = "MSFVENOME v19.4";
+            summary = "MSFVENOME v19.5";
             chips.add(new com.agy.devhub.compose.AiOrbQuickChip(Strings.t(isArabic, "فحص الحالة", "Status"),
                     Strings.t(isArabic, "اعرض ملخص حالة التطبيق والنظام الآن", "Show summary of app and system status")));
         }
@@ -4720,7 +4724,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 composeSysHolder,
                 new com.agy.devhub.compose.SystemUiState(
                         isArabic,
-                        "19.4",
+                        "19.5",
                         usedGb,
                         totalGb,
                         freePct,
@@ -4752,7 +4756,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private com.agy.devhub.compose.SystemDashboardActions createComposeSystemActions() {
         return new com.agy.devhub.compose.SystemDashboardActions() {
             @Override public void onLiveTick() {
-                if (currentSection == 1) pushComposeSystemState();
+                if (activityResumed && currentSection == 1 && !isFinishing() && !isDestroyed()) {
+                    pushComposeSystemState();
+                }
             }
             @Override public void onPurgeRam() {
                 ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
