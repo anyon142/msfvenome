@@ -369,6 +369,44 @@ public final class AppManagerDialog {
         });
         body.addView(apkRow);
 
+        // 6. Clear App Cache via Shizuku
+        LinearLayout cacheRow = UiKit.makeOptionRow(activity,
+                Strings.t(ar, "تنظيف كاش التطبيق (Clear Cache)", "Clear App Cache"),
+                Strings.t(ar, "حذف الملفات المؤقتة لهذا التطبيق فقط بدون مسح بياناته", "Clears temporary cache without wiping login data"),
+                false, UiKit.ACCENT_ORANGE);
+        cacheRow.setOnClickListener(v -> {
+            String cmd = "rm -rf /sdcard/Android/data/" + item.pkg + "/cache/* /data/user/0/" + item.pkg + "/cache/* 2>/dev/null; pm trim-caches 128M && echo CACHE_CLEARED";
+            shizuku.runCommandAsync(cmd, r -> {
+                showResultToast(activity, ar, r, Strings.t(ar, "تم تنظيف كاش " + item.label, "Cleared cache for " + item.label));
+                if (r.ok && holder[0] != null) holder[0].dismiss();
+            });
+        });
+        body.addView(cacheRow);
+
+        // 7. Uninstall User App via Shizuku (--user 0)
+        if (!item.isSystem && !PROTECTED_PKGS.contains(item.pkg)) {
+            LinearLayout uninstRow = UiKit.makeOptionRow(activity,
+                    Strings.t(ar, "إلغاء تثبيت التطبيق (Uninstall --user 0)", "Uninstall App (--user 0)"),
+                    Strings.t(ar, "حذف التطبيق نهائياً من المستخدم الرئيسي عبر Shizuku", "Uninstalls package cleanly via Shizuku"),
+                    false, UiKit.ACCENT_DANGER);
+            uninstRow.setOnClickListener(v -> {
+                new AlertDialog.Builder(activity)
+                        .setTitle(item.label)
+                        .setMessage(Strings.t(ar, "هل تريد حذف " + item.pkg + "؟", "Uninstall " + item.pkg + "?"))
+                        .setPositiveButton(Strings.t(ar, "حذف", "Uninstall"), (dlg, w) -> {
+                            shizuku.runCommandAsync("pm uninstall --user 0 " + qPkg, r -> {
+                                showResultToast(activity, ar, r, Strings.t(ar, "تم حذف " + item.label, "Uninstalled " + item.label));
+                                if (r.ok) {
+                                    if (holder[0] != null) holder[0].dismiss();
+                                }
+                            });
+                        })
+                        .setNegativeButton(Strings.t(ar, "إلغاء", "Cancel"), null)
+                        .show();
+            });
+            body.addView(uninstRow);
+        }
+
         holder[0] = UiKit.showStyledModal(activity, item.label, item.pkg, body, Strings.t(ar, "رجوع", "Back"));
     }
 

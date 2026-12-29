@@ -171,8 +171,8 @@ public final class LocalPortalServer {
             return new PrimaryFileInfo(true, name, size);
         }
         return new PrimaryFileInfo(false,
-                Strings.t(ar, "بوابة المواقع الأساسية (launchpad.html)", "Default Portal (launchpad.html)"),
-                0L);
+                Strings.t(ar, "بوابة OSINT v2 Pro المدمجة (1,916 أداة)", "OSINT Launchpad v2 Pro (Built-in)"),
+                491158L);
     }
 
     public static PrimaryFileInfo setPrimaryOverride(Context ctx, Uri uri) throws IOException {
@@ -435,6 +435,9 @@ public final class LocalPortalServer {
                 }
             } else if ("/builtin".equals(path)) {
                 payload = defaultHtmlBytes;
+            } else if ("/reset-primary".equals(path)) {
+                clearPrimaryOverride(appContext);
+                payload = defaultHtmlBytes;
             } else if (path.startsWith("/custom/")) {
                 String id = path.substring("/custom/".length()).replaceAll("[^A-Za-z0-9_-]", "");
                 if (!id.isEmpty()) {
@@ -557,8 +560,14 @@ public final class LocalPortalServer {
             toolsHtml.append("<a class='tcard' href='/builtin'>")
                     .append("<div class='tico'>").append(docSvg).append("</div>")
                     .append("<div class='tmid'><div class='badge'>BUILT-IN</div>")
-                    .append("<div class='t'>launchpad.html</div>")
-                    .append("<div class='s'>").append(ar ? "البوابة الأساسية بأدواتها الجوهرية" : "Core launchpad with essential tools and utilities.").append("</div></div>")
+                    .append("<div class='t'>OSINT Launchpad v2 Pro</div>")
+                    .append("<div class='s'>").append(ar ? "البوابة المدمجة الكاملة (1,916 أداة OSINT)" : "Built-in v2 Pro launchpad (1,916 OSINT tools).").append("</div></div>")
+                    .append("<div class='arr'>&#8250;</div></a>");
+            toolsHtml.append("<a class='tcard' href='/reset-primary'>")
+                    .append("<div class='tico'>").append(rocketSvg).append("</div>")
+                    .append("<div class='tmid'><div class='badge'>RESET</div>")
+                    .append("<div class='t'>").append(ar ? "استعادة البوابة المدمجة كرئيسية" : "Restore Built-in Launchpad").append("</div>")
+                    .append("<div class='s'>").append(ar ? "إلغاء الملف المخصص القديم وتشغيل v2 Pro" : "Clear custom override & load built-in v2 Pro.").append("</div></div>")
                     .append("<div class='arr'>&#8250;</div></a>");
         }
 

@@ -374,8 +374,22 @@ public final class AppSettingsAboutDialog {
         host.addView(banner);
 
         addChangelogRelease(activity, host,
-                "v19.2  —  Build 52  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
+                "v19.3  —  Build 53  " + Strings.t(ar, "[الحالي]", "[CURRENT]"),
                 UiKit.ACCENT_GREEN,
+                Strings.t(ar,
+                        "• ترقية أدوات Shield و System وإصلاح بوابة OSINT (v19.3):\n"
+                                + "  - التأكد من بوابة OSINT Launchpad v2 Pro المدمجة (1,916 أداة) + إضافة زر استعادة فورية للبوابة المدمجة (/reset-primary) في Start Hub.\n"
+                                + "  - ترقية فاحص الـ APK (ApkSecurityScanner): 67+ توقيع SDK تتبع + فحص الصلاحيات الخطرة (SMS/Mic/Cam/Location) + فحص مباشر عبر VirusTotal v3 + فحص جماعي سريع لكل التطبيقات.\n"
+                                + "  - ترقية مدير التطبيقات (System App Manager): تنظيف كاش التطبيق + حذف عبر Shizuku (--user 0) + استخراج APK.",
+                        "• Shield, System & OSINT Portal Upgrade (v19.3):\n"
+                                + "  - Verified built-in OSINT Launchpad v2 Pro (1,916 tools) + added 1-tap Restore Built-in Launchpad (/reset-primary) in Start Hub.\n"
+                                + "  - Upgraded APK Security Scanner: 67+ tracker SDKs, Dangerous Permissions audit (SMS/Mic/Cam/Location), inline VirusTotal v3 scan & Batch Audit All APKs.\n"
+                                + "  - Upgraded System App Manager: per-app Clear Cache, Shizuku Uninstall (--user 0) & APK extraction."
+                ));
+
+        addChangelogRelease(activity, host,
+                "v19.2  —  Build 52",
+                UiKit.ACCENT_BLUE,
                 Strings.t(ar,
                         "• دليل الصلاحيات وإعداد Shizuku عند أول تشغيل (v19.2):\n"
                                 + "  - نافذة ترحيب تلقائية تشرح كل صلاحية يحتاجها التطبيق وما الذي يصل إليه ولماذا (الإشعارات، الموقع/الشبكة، البلوتوث، إحصائيات الاستخدام، VPN، البصمة والحزم).\n"

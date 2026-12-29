@@ -89,13 +89,52 @@ public final class ApkSecurityScannerDialog {
             {"Start.io / StartApp Ads", "com/startapp/sdk/"},
             {"Batch Push Analytics", "com/batch/android/"},
             {"Microsoft AppCenter", "com/microsoft/appcenter/"},
-            {"Countly Analytics", "ly/count/android/"}
+            {"Countly Analytics", "ly/count/android/"},
+            {"Umeng Analytics (CN)", "com/umeng/"},
+            {"JPush / Aurora Push", "cn/jpush/"},
+            {"Getui Push SDK", "com/igexin/"},
+            {"ByteDance AppLog", "com/bytedance/applog"},
+            {"Yandex Mobile Ads", "com/yandex/mobile/ads"},
+            {"MyTarget Ads (VK)", "com/my/target/"},
+            {"RevenueCat Telemetry", "com/revenuecat/"},
+            {"Tenjin Attribution", "com/tenjin/"},
+            {"Airbridge Attribution", "co/ab180/airbridge"},
+            {"Dynatrace Mobile", "com/dynatrace/"},
+            {"NewRelic Agent", "com/newrelic/"},
+            {"Leanplum Marketing", "com/leanplum/"},
+            {"Localytics Analytics", "com/localytics/"},
+            {"Swrve Analytics", "com/swrve/"},
+            {"LaunchDarkly SDK", "com/launchdarkly/"},
+            {"Amazon Mobile Ads", "com/amazon/device/ads"},
+            {"Snapchat Creative Kit", "com/snapchat/kit/"},
+            {"Twitter / X Kit", "com/twitter/sdk/"},
+            {"Ogury Ad Tracker", "com/ogury/"},
+            {"Teads Ads SDK", "tv/teads/"},
+            {"Fyber / Digital Turbine", "com/fyber/"},
+            {"Tapjoy Ads", "com/tapjoy/"},
+            {"AdColony Ads", "com/adcolony/"}
+    };
+
+    private static final String[][] DANGEROUS_PERMS = {
+            {"android.permission.READ_SMS", "READ_SMS (Read text messages / OTP)"},
+            {"android.permission.RECEIVE_SMS", "RECEIVE_SMS (Intercept incoming SMS)"},
+            {"android.permission.READ_CALL_LOG", "READ_CALL_LOG (Read call history)"},
+            {"android.permission.READ_CONTACTS", "READ_CONTACTS (Access contacts)"},
+            {"android.permission.RECORD_AUDIO", "RECORD_AUDIO (Microphone access)"},
+            {"android.permission.CAMERA", "CAMERA (Camera access)"},
+            {"android.permission.ACCESS_BACKGROUND_LOCATION", "BACKGROUND_LOCATION (24/7 GPS)"},
+            {"android.permission.ACCESS_FINE_LOCATION", "FINE_LOCATION (Precise GPS)"},
+            {"android.permission.REQUEST_INSTALL_PACKAGES", "REQUEST_INSTALL_PACKAGES (Sideload APKs)"},
+            {"android.permission.SYSTEM_ALERT_WINDOW", "SYSTEM_ALERT_WINDOW (Screen overlay)"},
+            {"android.permission.MANAGE_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE (All files)"},
+            {"android.permission.READ_MEDIA_IMAGES", "READ_MEDIA_IMAGES (Gallery photos)"}
     };
 
     private static final class ScanResult {
         final String sha256;
         final List<String> trackers = new ArrayList<>();
         final List<String> warnings = new ArrayList<>();
+        final List<String> dangerousPerms = new ArrayList<>();
         int exportedTotal = 0;
         int riskScore = 0;
 
@@ -129,10 +168,6 @@ public final class ApkSecurityScannerDialog {
         sLp.bottomMargin = UiKit.dp(activity, 8);
         body.addView(search, sLp);
 
-        LinearLayout listHost = new LinearLayout(activity);
-        listHost.setOrientation(LinearLayout.VERTICAL);
-        body.addView(listHost);
-
         PackageManager pm = activity.getPackageManager();
         List<ApplicationInfo> allApps = new ArrayList<>();
         for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
@@ -142,6 +177,21 @@ public final class ApkSecurityScannerDialog {
         }
         Collections.sort(allApps, (a, b) -> a.loadLabel(pm).toString()
                 .compareToIgnoreCase(b.loadLabel(pm).toString()));
+
+        TextView batchBtn = UiKit.makePill(activity,
+                Strings.t(ar, "فحص شامل سريع لكل تطبيقات المستخدم (" + allApps.size() + ")",
+                        "Quick Batch Audit All User APKs (" + allApps.size() + ")"),
+                UiKit.ACCENT_PURPLE, Color.TRANSPARENT, Color.WHITE, 11.5f, 10);
+        batchBtn.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams bbLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        bbLp.bottomMargin = UiKit.dp(activity, 8);
+        batchBtn.setOnClickListener(v -> runBatchAuditDialog(activity, pm, allApps, ar));
+        body.addView(batchBtn, bbLp);
+
+        LinearLayout listHost = new LinearLayout(activity);
+        listHost.setOrientation(LinearLayout.VERTICAL);
+        body.addView(listHost);
 
         Runnable[] render = new Runnable[1];
         render[0] = () -> {
@@ -211,14 +261,21 @@ public final class ApkSecurityScannerDialog {
         btns.setLayoutParams(bLp);
 
         TextView intelBtn = UiKit.makePill(activity,
-                Strings.t(ar, "فحص VirusTotal + MalwareBazaar", "VirusTotal + MalwareBazaar"),
+                Strings.t(ar, "MalwareBazaar", "MalwareBazaar"),
                 UiKit.ACCENT_BLUE, Color.TRANSPARENT, Color.WHITE, 11f, 9);
         LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        iLp.setMarginEnd(UiKit.dp(activity, 6));
+        iLp.setMarginEnd(UiKit.dp(activity, 5));
         btns.addView(intelBtn, iLp);
 
-        TextView copyBtn = UiKit.makePill(activity, Strings.t(ar, "نسخ التقرير", "Copy"),
-                UiKit.BG_CARD_ALT, UiKit.BORDER, UiKit.TEXT_MAIN, 11.5f, 9);
+        TextView vtBtn = UiKit.makePill(activity,
+                Strings.t(ar, "فحص VirusTotal", "VirusTotal"),
+                UiKit.ACCENT_PURPLE, Color.TRANSPARENT, Color.WHITE, 11f, 9);
+        LinearLayout.LayoutParams vLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        vLp.setMarginEnd(UiKit.dp(activity, 5));
+        btns.addView(vtBtn, vLp);
+
+        TextView copyBtn = UiKit.makePill(activity, Strings.t(ar, "نسخ", "Copy"),
+                UiKit.BG_CARD_ALT, UiKit.BORDER, UiKit.TEXT_MAIN, 11f, 9);
         btns.addView(copyBtn);
         body.addView(btns);
 
@@ -238,6 +295,13 @@ public final class ApkSecurityScannerDialog {
                 r.append("  No known tracker SDK bytecode signatures found!\n");
             } else {
                 for (String t : sr.trackers) r.append("  - ").append(t).append("\n");
+            }
+
+            r.append("\n=== DANGEROUS PERMISSIONS (").append(sr.dangerousPerms.size()).append(") ===\n");
+            if (sr.dangerousPerms.isEmpty()) {
+                r.append("  No high-risk permissions requested.\n");
+            } else {
+                for (String dp : sr.dangerousPerms) r.append("  * ").append(dp).append("\n");
             }
 
             r.append("\n=== MANIFEST & SURFACE AUDIT ===\n");
@@ -260,6 +324,14 @@ public final class ApkSecurityScannerDialog {
             if (!shaHolder[0].isEmpty()) {
                 ThreatIntelHelper.showDialog(activity, shaHolder[0], ar);
             }
+        });
+        vtBtn.setOnClickListener(v -> {
+            if (shaHolder[0].isEmpty()) return;
+            Toast.makeText(activity, Strings.t(ar, "جاري فحص SHA-256 عبر VirusTotal...", "Querying VirusTotal..."), Toast.LENGTH_SHORT).show();
+            Executors.newSingleThreadExecutor().execute(() -> {
+                String vtReport = VirusTotalHelper.lookupAuto(activity, shaHolder[0], ar);
+                h.post(() -> out.setText(out.getText() + "\n\n=== VIRUSTOTAL v3 ===\n" + vtReport));
+            });
         });
         copyBtn.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -291,7 +363,18 @@ public final class ApkSecurityScannerDialog {
         try {
             PackageInfo pi = pm.getPackageInfo(ai.packageName,
                     PackageManager.GET_ACTIVITIES | PackageManager.GET_SERVICES
-                            | PackageManager.GET_RECEIVERS | PackageManager.GET_PROVIDERS);
+                            | PackageManager.GET_RECEIVERS | PackageManager.GET_PROVIDERS
+                            | PackageManager.GET_PERMISSIONS);
+            if (pi.requestedPermissions != null) {
+                for (String reqP : pi.requestedPermissions) {
+                    for (String[] dp : DANGEROUS_PERMS) {
+                        if (dp[0].equals(reqP)) {
+                            sr.dangerousPerms.add(dp[1]);
+                            sr.riskScore += 4;
+                        }
+                    }
+                }
+            }
             if (pi.activities != null) {
                 for (ActivityInfo x : pi.activities) if (x.exported) sr.exportedTotal++;
             }
@@ -347,6 +430,53 @@ public final class ApkSecurityScannerDialog {
         sr.trackers.addAll(matched);
         sr.riskScore = Math.min(100, sr.riskScore + sr.trackers.size() * 7);
         return sr;
+    }
+
+    private static void runBatchAuditDialog(Activity activity, PackageManager pm, List<ApplicationInfo> apps, boolean ar) {
+        TextView out = new TextView(activity);
+        out.setTextColor(UiKit.TEXT_MAIN);
+        out.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        out.setTypeface(Typeface.MONOSPACE);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#07090D"));
+        bg.setCornerRadius(UiKit.dp(activity, 10));
+        bg.setStroke(UiKit.dp(activity, 1), UiKit.BORDER);
+        out.setBackground(bg);
+        int p = UiKit.dp(activity, 10);
+        out.setPadding(p, p, p, p);
+        out.setText(Strings.t(ar, "جاري فحص جميع التطبيقات...", "Running batch APK security audit..."));
+
+        UiKit.showStyledModal(activity,
+                Strings.t(ar, "نتائج الفحص الشامل للتطبيقات", "Batch APK Security Audit"),
+                Strings.t(ar, "مرتبة من الأعلى خطورة إلى الأقل", "Ranked by Risk Score"),
+                out,
+                Strings.t(ar, "إغلاق", "Close"));
+
+        Handler h = new Handler(Looper.getMainLooper());
+        Executors.newSingleThreadExecutor().execute(() -> {
+            List<String[]> rows = new ArrayList<>();
+            int limit = Math.min(apps.size(), 40);
+            for (int i = 0; i < limit; i++) {
+                ApplicationInfo ai = apps.get(i);
+                ScanResult sr = performOfflineApkScan(pm, ai, ar);
+                rows.add(new String[]{
+                        String.valueOf(sr.riskScore),
+                        ai.loadLabel(pm).toString(),
+                        ai.packageName,
+                        String.valueOf(sr.trackers.size()),
+                        String.valueOf(sr.dangerousPerms.size())
+                });
+            }
+            Collections.sort(rows, (a, b) -> Integer.compare(Integer.parseInt(b[0]), Integer.parseInt(a[0])));
+            StringBuilder sb = new StringBuilder();
+            for (String[] r : rows) {
+                sb.append("[").append(r[0]).append("/100] ").append(r[1])
+                        .append(" (Trackers: ").append(r[3]).append(", Perms: ").append(r[4]).append(")\n  ")
+                        .append(r[2]).append("\n\n");
+            }
+            String finalOut = sb.length() == 0 ? "No user apps found." : sb.toString();
+            h.post(() -> out.setText(finalOut));
+        });
     }
 
     private static String computeSha256(String path) {

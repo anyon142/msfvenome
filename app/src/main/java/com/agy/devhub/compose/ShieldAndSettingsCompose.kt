@@ -377,7 +377,7 @@ fun ShieldDashboardScreen(
 data class SettingsUiState(
     val isArabic: Boolean = false,
     val appName: String = "MSFVENOME",
-    val versionName: String = "19.2",
+    val versionName: String = "19.3",
     val ghostMode: Boolean = false,
     val cfFix: Boolean = false,
     val rawMode: Boolean = false,
