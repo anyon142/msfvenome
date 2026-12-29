@@ -1,0 +1,5 @@
+- Background Spy Detector: Audits silent/background Camera, Mic, Location, Clipboard & Contacts AppOps via Shizuku with 1-tap Ignore.
+- Wi-Fi & DNS Hijack Guard: Probes active link, gateway, DNS servers & captive portals with 1-tap Quad9/Cloudflare DoT fix.
+- Inline Ask AI Explain & Fix buttons inside APK Scanner, Spy Detector & Wi-Fi Guard.
+- Floating AI Orb toggle in AI Tools sheet.
+- Full App & Package lists (removed 50-app caps, added System Apps toggle).
